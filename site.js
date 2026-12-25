@@ -30,7 +30,8 @@ function syncMotion() {
   applyPreferences();
 }
 syncMotion();
-reducedMotion.addEventListener('change', syncMotion);
+if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncMotion);
+else reducedMotion.addListener(syncMotion);
 document.addEventListener('keydown', () => root.classList.add('keyboard'));
 // Existing bookmarks and links to test results can land inside closed technical notes.
 function revealDestination() {
@@ -82,7 +83,7 @@ function highlight(link) {
   const before = selection.getBoundingClientRect();
   selection.style.width = link.offsetWidth + 'px';
   selection.style.transform = 'translateX(' + link.offsetLeft + 'px)';
-  if (!before.width || root.matches('.reduce,.keyboard')) return;
+  if (!selection.getAnimations || !selection.animate || !before.width || root.matches('.reduce,.keyboard')) return;
   const left = nav.getBoundingClientRect().left;
   selection.getAnimations().forEach(animation => animation.cancel());
   selection.animate([
@@ -90,27 +91,28 @@ function highlight(link) {
     { transform: selection.style.transform }
   ], { duration: 210, easing: 'cubic-bezier(.23,1,.32,1)' });
 }
-new ResizeObserver(() => highlight(links[current])).observe(nav);
+if (window.ResizeObserver) new ResizeObserver(() => highlight(links[current])).observe(nav);
 
 function updateSection() {
   const marker = header.offsetHeight + innerHeight * .22;
   const atEnd = scrollY + innerHeight >= root.scrollHeight - 2;
-  const active = atEnd ? chapters.length - 1 : Math.max(0,
-    chapters.findLastIndex(section => section.getBoundingClientRect().top <= marker));
+  let active = chapters.length - 1;
+  while (!atEnd && active > 0 && chapters[active].getBoundingClientRect().top > marker) active--;
   if (current === active) return;
   links[current]?.removeAttribute('aria-current');
+  if (!links[active]) return;
   links[active].setAttribute('aria-current', 'location');
   current = active;
   highlight(links[current]);
 }
 window.addEventListener('scroll', updateSection, { passive: true });
-new ResizeObserver(updateSection).observe(document.body);
+if (window.ResizeObserver) new ResizeObserver(updateSection).observe(document.body);
 window.addEventListener('resize', updateSection);
 updateSection();
 
 // One entrance per object. Text and controls remain available throughout.
 const easeOut = getComputedStyle(root).getPropertyValue('--ease').trim();
-const canMove = () => !root.matches('.keyboard,.reduce');
+const canMove = () => !!root.animate && !root.matches('.keyboard,.reduce');
 function reveal(element, from, duration, delay = 0) {
   if (!canMove()) return;
   const end = { opacity: 1 };
@@ -180,39 +182,41 @@ if (!location.hash || location.hash === '#home') {
 }
 
 // Run each illustration once. Static headings, names and prices stay readable throughout.
-const illustrations = new IntersectionObserver((entries, observer) => {
-  let order = 0;
-  for (const {target, isIntersecting} of entries) {
-    if (!isIntersecting) continue;
-    observer.unobserve(target);
-    if (!canMove()) continue;
-    if (target.matches('.countertop')) {
-      reveal(target, { transform: 'translateY(8px)' }, 500);
-    } else if (target.matches('.story-art')) {
-      reveal(target.querySelector('.drawing'), { transform: 'translateY(8px)' }, 500);
-      reveal(target.querySelector('.test-print'), { transform: 'translateY(8px) rotate(4deg)' }, 500, 130);
-    } else if (target.matches('.role-icon')) {
-      reveal(target, { clipPath: 'inset(100% 0 0 0)' }, 500, [0,80,130][order++]);
-    } else if (target.matches('.steps')) {
-      target.classList.add('in-view');
-      [...target.children].forEach((step, i) =>
-        reveal(step, { transform: 'translateY(8px)' }, 500, [0,80,130][i]));
+if (window.IntersectionObserver) {
+  const illustrations = new IntersectionObserver((entries, observer) => {
+    let order = 0;
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      if (!canMove()) continue;
+      if (target.matches('.countertop')) {
+        reveal(target, { transform: 'translateY(8px)' }, 500);
+      } else if (target.matches('.story-art')) {
+        reveal(target.querySelector('.drawing'), { transform: 'translateY(8px)' }, 500);
+        reveal(target.querySelector('.test-print'), { transform: 'translateY(8px) rotate(4deg)' }, 500, 130);
+      } else if (target.matches('.role-icon')) {
+        reveal(target, { clipPath: 'inset(100% 0 0 0)' }, 500, [0,80,130][order++]);
+      } else if (target.matches('.steps')) {
+        target.classList.add('in-view');
+        [...target.children].forEach((step, i) =>
+          reveal(step, { transform: 'translateY(8px)' }, 500, [0,80,130][i]));
+      }
     }
-  }
-}, { threshold: .12 });
-document.querySelectorAll('.countertop,.steps,.story-art,.role-icon')
-  .forEach(element => illustrations.observe(element));
+  }, { threshold: .12 });
+  document.querySelectorAll('.countertop,.steps,.story-art,.role-icon')
+    .forEach(element => illustrations.observe(element));
 
-const photosInView = new IntersectionObserver((entries, observer) => {
-  let order = 0;
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    observer.unobserve(entry.target);
-    const delay = entry.target.closest('.journey') ? Math.min(order++ * 70, 140) : 0;
-    reveal(entry.target, { transform: 'translateY(8px)' }, 500, delay);
-  }
-}, { threshold: .12 });
-document.querySelectorAll('.trial-photos figure,.concept figure,.journey li,.hardware .model-stage').forEach(el => photosInView.observe(el));
+  const photosInView = new IntersectionObserver((entries, observer) => {
+    let order = 0;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      const delay = entry.target.closest('.journey') ? Math.min(order++ * 70, 140) : 0;
+      reveal(entry.target, { transform: 'translateY(8px)' }, 500, delay);
+    }
+  }, { threshold: .12 });
+  document.querySelectorAll('.trial-photos figure,.concept figure,.journey li,.hardware .model-stage').forEach(el => photosInView.observe(el));
+}
 
 // LED centers in the 1000px spin frames, followed by a foreshortening factor.
 // Frames 6–23 show the back of the camera, which hides both lights.
@@ -260,6 +264,11 @@ function preload() {
   if (frames) return;
   frames = Array.from({ length: frameCount }, (_, i) => {
     const image = new Image();
+    image.fetchPriority = 'low';
+    image.onerror = () => {
+      image.onerror = null;
+      image.src += '?retry=1';
+    };
     image.src = 'images/spin-' + String(i).padStart(2, '0') + '.webp';
     return image;
   });
@@ -284,6 +293,8 @@ function setupTurntable(stage) {
     });
   }
 
+  const picture = model.querySelector('img');
+  let pending = null;
   function rotate(value) {
     preload();
     const previous = Math.round(position);
@@ -291,13 +302,22 @@ function setupTurntable(stage) {
     ticks.style.transform = 'translateX(' + (position * 8 % 16) + 'px)';
     if (Math.round(position) === previous) return;
     const frame = wrap(Math.round(position), frameCount);
+    // Keep the image and its LED targets together while the network catches up.
+    if (pending) pending.removeEventListener('load', displayFrame);
+    pending = frames[frame];
+    if (pending.naturalWidth) displayFrame();
+    else pending.addEventListener('load', displayFrame, { once: true });
+  }
+  function displayFrame() {
+    const frame = wrap(Math.round(position), frameCount);
+    picture.src = frames[frame].src;
+    pending = null;
     if (annotations) {
       annotations.hidden = frame !== 0;
       if (frame) clearFocusPoint();
     }
     dragHint.hidden = frame !== 0;
     resetView.hidden = frame === 0;
-    model.querySelector('img').src = frames[frame].src;
     placeLights(surface, frame);
     model.setAttribute('aria-valuenow', frame * 10);
     updateAngle(model);
@@ -369,7 +389,7 @@ function setupTurntable(stage) {
     const { samples, tracking, width } = drag;
     drag = null;
     let velocity = 0;
-    const first = samples[0], last = samples.at(-1);
+    const first = samples[0], last = samples[samples.length - 1];
     if (event.type === 'pointerup' && tracking && canMove() && event.timeStamp - last.timeStamp < 80) {
       const ms = event.timeStamp - first.timeStamp;
       if (ms > 0) velocity = (last.clientX - first.clientX) / width * frameCount * 1000 / ms;
@@ -387,7 +407,7 @@ function setupTurntable(stage) {
     const current = Math.round(position);
     const keys = { ArrowLeft: current - 1, ArrowRight: current + 1, ArrowDown: current - 1,
       ArrowUp: current + 1, Home: 0, End: frameCount - 1 };
-    if (Object.hasOwn(keys, event.key)) {
+    if (Object.prototype.hasOwnProperty.call(keys, event.key)) {
       event.preventDefault();
       stopTurn();
       rotate(keys[event.key]);
@@ -397,6 +417,7 @@ function setupTurntable(stage) {
   stage.querySelector('.rotation .next').addEventListener('click', () => settle(Math.round(position) + 3));
 }
 document.querySelectorAll('.showcase').forEach(setupTurntable);
+if (!navigator.connection?.saveData) window.addEventListener('load', preload, { once: true });
 
 const cues = [
   [true, false, 'The left motor pulses more strongly. Move your hand to the left.'],
@@ -826,7 +847,7 @@ for (const button of moves.querySelectorAll('button')) {
 }
 game.addEventListener('keydown', event => {
   const keys = {ArrowLeft: -1, ArrowUp: 0, ArrowRight: 1};
-  if (!Object.hasOwn(keys, event.key) || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (!Object.prototype.hasOwnProperty.call(keys, event.key) || event.altKey || event.metaKey || event.ctrlKey) return;
   event.preventDefault();
   moveWrist(keys[event.key]);
 });
@@ -930,7 +951,7 @@ viewer.addEventListener('keydown', event => {
     zoomTo(event.key === '0' ? 0 : zoomStep + (event.key === '-' ? -1 : 1));
   }
 });
-new ResizeObserver(() => {
+if (window.ResizeObserver) new ResizeObserver(() => {
   if (viewer.open) zoomTo(zoomStep);
 }).observe(viewport);
 

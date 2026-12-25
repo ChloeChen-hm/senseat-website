@@ -106,7 +106,7 @@ h1 span { color: #e34900 }
 /* Keep the touch targets centered on the two LEDs as the image turns. */
 .led-hit {
   position: absolute; width: max(44px, 10%); aspect-ratio: 1; border-radius: 50%;
-  translate: -50% -50%; touch-action: pan-y pinch-zoom;
+  transform: translate(-50%, -50%); touch-action: pan-y pinch-zoom;
 }
 .left-led { left: var(--x1); top: var(--y1) }
 .right-led { left: var(--x2); top: var(--y2) }
@@ -118,7 +118,7 @@ h1 span { color: #e34900 }
 .turntable { isolation: isolate }
 .lights-on .leds-visible .turntable::before,.lights-on .leds-visible .turntable::after {
   content: ""; position: absolute; z-index: 1; pointer-events: none;
-  width: 28%; aspect-ratio: 1; translate: -50% -50%;
+  width: 28%; aspect-ratio: 1; transform: translate(-50%, -50%);
   background:
     radial-gradient(ellipse calc(9% * var(--led-width)) 9% at center, white 75%, #fffde5 90%, transparent 100%),
     radial-gradient(closest-side, white, #fffdddc9 17%, #ffed9a77 33%, #ffbd3d21 64%, transparent);
