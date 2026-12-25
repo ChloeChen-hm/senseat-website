@@ -111,15 +111,17 @@ window.addEventListener('resize', updateSection);
 updateSection();
 
 // One entrance per object. Text and controls remain available throughout.
-const easeOut = getComputedStyle(root).getPropertyValue('--ease').trim();
-const canMove = () => !!root.animate && !root.matches('.keyboard,.reduce');
+const easeOut = getComputedStyle(root).getPropertyValue('--ease').trim() || 'ease-out';
+const canMove = () => !document.hidden && !!root.animate && !root.matches('.keyboard,.reduce');
 function reveal(element, from, duration, delay = 0) {
   if (!canMove()) return;
   const end = { opacity: 1 };
   if (from.transform) end.transform = 'none';
   if (from.clipPath) end.clipPath = 'inset(0 0 0 0)';
-  element.animate([{ opacity: 0, ...from }, end],
-    { duration, delay, easing: easeOut, fill: 'backwards' });
+  try {
+    element.animate([{ opacity: 0, ...from }, end],
+      { duration, delay, easing: easeOut, fill: 'backwards' });
+  } catch { /* Optional entrance effects must never block the model controls. */ }
 }
 const points = [...document.querySelectorAll('.pin')];
 const signals = new Set();

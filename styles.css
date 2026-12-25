@@ -106,7 +106,11 @@ h1 span { color: #e34900 }
 /* Keep the touch targets centered on the two LEDs as the image turns. */
 .led-hit {
   position: absolute; width: max(44px, 10%); aspect-ratio: 1; border-radius: 50%;
-  transform: translate(-50%, -50%); touch-action: pan-y pinch-zoom;
+  translate: -50% -50%; touch-action: pan-y pinch-zoom;
+}
+.led-hit, .led-hit:active { appearance: none; background: transparent; transition: none; transform: none }
+@supports not (translate: -50% -50%) {
+  .led-hit, .led-hit:active { transform: translate(-50%, -50%) }
 }
 .left-led { left: var(--x1); top: var(--y1) }
 .right-led { left: var(--x2); top: var(--y2) }
