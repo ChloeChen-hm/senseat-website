@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SENSEAT | A wrist-worn kitchen assistant</title>
+  <meta name="description" content="Meet SENSEAT, a wearable prototype that helps blind and low-vision cooks read food labels, locate utensils and notice potential hazards.">
+  <meta name="theme-color" content="#fffcf8">
+  <link rel="icon" href="logo.png?v=2" type="image/png" sizes="any">
+  <link rel="stylesheet" href="fonts/inter.css">
+  <link rel="stylesheet" href="styles.css?v=ledhint1">
+  <script src="site.js?v=ledhint1" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v18m-7.5-7.5L12 21l7.5-7.5"/></symbol>
+    <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+    <symbol id="bag" viewBox="0 0 24 24"><path d="M5 7h14l2 14H3L5 7Zm3 2V6a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></symbol>
+    <symbol id="price" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1.5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="label" viewBox="0 0 24 24"><path d="M8 3H4Q2 3 2 5v3m14-5h4q2 0 2 2v3M2 16v3q0 2 2 2h4m8 0h4q2 0 2-2v-3M7 9V7h10v2m-5-2v10m-2 0h4"/></symbol>
+    <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+    <symbol id="warn" viewBox="0 0 24 24"><path d="M10.1 3.8a2.2 2.2 0 0 1 3.8 0l8.5 14.1a2.2 2.2 0 0 1-1.9 3.3h-17a2.2 2.2 0 0 1-1.9-3.3zM12 9v5m0 3v.1"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8q0-2 1.8-1L20 11q1.6 1 0 2l-12.2 7.2q-1.8 1-1.8-1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="access" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="6.7" r=".9" fill="currentColor"/><path d="M6.7 9.2q5.3 1.8 10.6 0M12 10.3v3.2M9.4 17.8l2.6-4.3 2.6 4.3"/></symbol>
+    <symbol id="rotate" viewBox="0 0 32 24"><path d="M10 18c-5-1-8-3.3-8-6 0-4 6-7 14-7s14 3 14 7c0 3.2-4.6 6.2-12 6.8m3.5-4.1-4.2 4.1 4.2 3.3"/></symbol>
+  </svg>
+  <a class="skip" href="#home">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#home" aria-label="SENSEAT home"><img src="logo.png?v=2" alt="" width="48" height="48">SENSEAT</a>
+      <button class="menu-toggle" type="button" aria-controls="menu" aria-expanded="false" aria-label="Navigation menu"><span></span><span></span></button>
+      <nav id="menu" aria-label="Main">
+        <span class="selection" aria-hidden="true"></span>
+        <a href="#home" aria-current="location">Overview</a>
+        <a href="#product">Features</a>
+        <a href="#design">Design</a>
+        <a href="#about">Our Story</a>
+        <a href="#technology">Technology</a>
+      </nav>
+      <div class="utilities">
+        <div class="preferences">
+          <button class="access" type="button" aria-controls="settings" aria-expanded="false" aria-label="Accessibility" title="Accessibility settings">
+            <svg aria-hidden="true"><use href="#access"/></svg><span>Accessibility</span>
+          </button>
+          <div id="settings" hidden>
+            <label>Larger text<input type="checkbox" id="large"></label>
+            <label>High contrast<input type="checkbox" id="contrast"></label>
+            <label>Reduce motion<input type="checkbox" id="reduce"></label>
+          </div>
+        </div>
+        <a class="get" href="#pricing">Get SENSEAT</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="home" tabindex="-1" aria-labelledby="intro">
+      <div class="hero">
+        <div class="wrap hero-layout">
+          <div class="intro">
+            <h1 id="intro">Beyond the Vision,<br><span>Within Our Reach</span></h1>
+            <p class="lead">SENSEAT is a wrist-worn assistive device that makes cooking more accessible for people with visual impairments. Combining AI-powered package reading, object recognition, and hazard detection with voice interaction and haptic feedback, it helps users navigate the kitchen with greater safety and independence.</p>
+            <div class="actions">
+              <a class="watch" href="#product">Explore features <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+              <button class="pill" type="button" data-film aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><use href="#play" transform="translate(5 5) scale(.58)"/></svg>Watch the film</button>
+            </div>
+          </div>
+          <div class="showcase">
+            <div class="model-stage">
+              <div id="model" class="turntable" tabindex="0" role="slider" aria-label="Rotate the SENSEAT prototype" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0" aria-valuetext="0 degrees" aria-describedby="turn-help"><img src="images/spin-00.webp" width="1000" height="1000" draggable="false" fetchpriority="high" alt="SENSEAT with its orange hinged camera, two lights, grey housing and yellow spring band."></div>
+              <button class="led-hit left-led" type="button" aria-label="Toggle both LEDs" aria-pressed="false"></button>
+              <button class="led-hit right-led" type="button" aria-label="Toggle both LEDs" aria-pressed="false" tabindex="-1"></button>
+            </div>
+            <div class="model-controls">
+              <div class="rotation">
+                <button type="button" class="prev" aria-label="Rotate left"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+                <div class="turn-dial"><div class="ruler" aria-hidden="true"><i></i></div>
+                  <span class="drag-hint"><svg aria-hidden="true"><use href="#rotate"/></svg>Drag to rotate</span>
+                  <button class="reset" type="button" hidden><svg aria-hidden="true"><use href="#rotate"/></svg>Reset view</button>
+                </div>
+                <button type="button" class="next" aria-label="Rotate right"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+                <p class="sr" id="turn-help">The prototype has a hinged orange camera, twin lights and a yellow spring band. Drag horizontally or press the left and right arrow keys to rotate. Press Home to reset. Tap either light beside the lens or press Space to toggle both LEDs and preview a dim kitchen.</p>
+              </div>
+              <button type="button" class="open-zoom round" aria-label="Zoom model" title="Zoom model" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#magnify"/></svg></button>
+            </div>
+            <p class="led-hint" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/></svg>
+              <span>Click either LED to turn both <span class="led-action">on</span>.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="product" tabindex="-1" aria-labelledby="product-title">
+      <div id="features" class="wrap block" tabindex="-1">
+        <h2 class="sr" id="product-title">What SENSEAT does</h2>
+        <div class="benefits">
+          <article class="task" id="read">
+            <svg aria-hidden="true"><use href="#label"/></svg>
+            <h3>Package Reading</h3>
+            <p>Uses OCR to read food packaging aloud, providing access to product information, ingredients, allergens, and cooking instructions.</p>
+            <button class="demo-link" type="button" aria-haspopup="dialog" data-open="scanner">Try a label scan <svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          </article>
+          <article class="task" id="find">
+            <svg aria-hidden="true"><use href="#locate"/></svg>
+            <h3>Object Recognition</h3>
+            <p>Identifies and locates kitchen objects, using directional audio and vibration feedback to guide users toward them.</p>
+            <div class="demo-actions">
+              <button class="demo-link" type="button" aria-haspopup="dialog" data-open="search-game">Try a search <svg aria-hidden="true"><use href="#chevron"/></svg></button>
+              <button class="demo-link" type="button" data-voice="search"><svg aria-hidden="true"><use href="#sound"/></svg>Hear it</button>
+            </div>
+            <div class="transcript" aria-live="polite" aria-atomic="true"></div>
+          </article>
+          <article class="task" id="alert">
+            <svg aria-hidden="true"><use href="#warn"/></svg>
+            <h3>Danger Detection</h3>
+            <p>Detects selected potential hazards in the kitchen and provides immediate audio warnings to help users stay aware of their surroundings.</p>
+            <div class="demo-actions">
+              <button class="demo-link" type="button" data-voice="knife"><svg aria-hidden="true"><use href="#sound"/></svg>Hear knife alert</button>
+              <button class="demo-link" type="button" data-voice="scissors"><svg aria-hidden="true"><use href="#sound"/></svg>Hear scissors alert</button>
+            </div>
+            <div class="transcript" aria-live="polite" aria-atomic="true"></div>
+          </article>
+        </div>
+      </div>
+      <div id="impact" class="tint">
+        <div class="wrap block social split">
+          <div class="social-lead">
+            <h2 id="kitchen-title">Try it in the kitchen.</h2>
+            <p class="standfirst" id="kitchen-help">Turn on SENSEAT and hover over or tap an item to hear what it is. Use the light to see the counter.</p>
+            <div class="kitchen-prompt" role="status" aria-atomic="true">
+              <h3 id="kitchen-goal">Find the spoon.</h3>
+              <p id="kitchen-feedback">Drag the spoon to the tray, or tap it and then tap the tray.</p>
+            </div>
+          </div>
+          <div class="kitchen" role="group" aria-labelledby="kitchen-title" aria-describedby="kitchen-help kitchen-goal">
+            <div class="countertop">
+              <button type="button" data-item="spoon" aria-pressed="false" aria-label="Wooden spoon"></button>
+              <button type="button" data-item="knife" aria-pressed="false" aria-label="Kitchen knife"></button>
+              <button type="button" class="tray"><svg aria-hidden="true"><use href="#arrow"/></svg><span>Place here</span></button>
+            </div>
+            <div class="kitchen-controls">
+              <button type="button" class="kitchen-light" aria-pressed="false">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/></svg>
+                Light
+              </button>
+              <button type="button" class="kitchen-guide" aria-pressed="false"><svg aria-hidden="true"><use href="#sound"/></svg>SENSEAT</button>
+              <button type="button" class="kitchen-reset" aria-label="Restart and shuffle items" title="Restart and shuffle items">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="design" id="design" tabindex="-1" aria-labelledby="design-title">
+      <div class="wrap block">
+        <h2 id="design-title">How SENSEAT Works</h2>
+        <div class="hardware split">
+          <div class="showcase">
+            <div class="model-stage">
+              <div class="turntable" role="slider" tabindex="0" aria-label="Rotate the hardware model" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0" aria-valuetext="0 degrees" aria-describedby="turn-help">
+                <img src="images/spin-00.webp" width="1000" height="1000" loading="lazy" draggable="false" alt="The folding camera, housing and spring band of the wrist-worn prototype.">
+              </div>
+              <button class="led-hit left-led" type="button" aria-label="Toggle both LEDs" aria-pressed="false"></button>
+              <button class="led-hit right-led" type="button" aria-label="Toggle both LEDs" aria-pressed="false" tabindex="-1"></button>
+              <div class="annotations">
+                <div class="pin camera left" style="--px:50%;--py:25%;--row:13%">
+                  <svg class="leader" viewBox="0 0 100 100" aria-hidden="true"><polyline points="17,13 26,13 50,25"/></svg>
+                  <i class="locator" aria-hidden="true"></i>
+                  <button class="tag" type="button" aria-label="Hinged camera" aria-controls="camera-note" aria-expanded="false"><span>Camera</span><span class="cross"></span></button>
+                  <div class="tooltip" hidden id="camera-note"><strong>Hinged camera</strong>Lift the camera to aim it at your work surface. Fold it flat when you finish.</div>
+                </div>
+                <div class="pin lights right" style="--px:64%;--py:18%;--row:12%">
+                  <svg class="leader" viewBox="0 0 100 100" aria-hidden="true"><polyline points="83,12 74,12 64,18"/></svg>
+                  <i class="locator" aria-hidden="true"></i>
+                  <button class="tag" type="button" aria-label="LEDs" aria-pressed="false" title="Preview the automatic lights in a dim kitchen"><span>LEDs</span><span class="bulb"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/></svg></span></button>
+                </div>
+                <div class="pin controls left" style="--px:32%;--py:48%;--row:43%">
+                  <svg class="leader" viewBox="0 0 100 100" aria-hidden="true"><polyline points="17,43 26,43 32,48"/></svg>
+                  <i class="locator" aria-hidden="true"></i>
+                  <button class="tag" type="button" aria-label="Touch controls" aria-controls="controls-note" aria-expanded="false"><span>Controls</span><span class="cross"></span></button>
+                  <div class="tooltip" hidden id="controls-note"><strong>Touch controls</strong>Round and square recesses let you distinguish the two controls by touch.</div>
+                </div>
+                <div class="pin speaker right" style="--px:58%;--py:46%;--row:42%">
+                  <svg class="leader" viewBox="0 0 100 100" aria-hidden="true"><polyline points="83,42 74,42 58,46"/></svg>
+                  <i class="locator" aria-hidden="true"></i>
+                  <button class="tag" type="button" aria-label="Speaker" aria-controls="speaker-note" aria-expanded="false"><span>Speaker</span><span class="cross"></span></button>
+                  <div class="tooltip" hidden id="speaker-note"><strong>Speaker</strong>Hear short label summaries, confirmations and warnings directly from your wrist.</div>
+                </div>
+                <div class="pin motors-pin left" style="--px:47%;--py:79%;--row:72%">
+                  <svg class="leader" viewBox="0 0 100 100" aria-hidden="true"><polyline points="17,72 26,72 47,79"/></svg>
+                  <i class="locator" aria-hidden="true"></i>
+                  <button class="tag" type="button" aria-label="Vibration motors" aria-controls="motors-pin-note" aria-expanded="false"><span>Motors</span><span class="cross"></span></button>
+                  <div class="tooltip" hidden id="motors-pin-note"><strong>Vibration motors</strong>One motor on each side of the wrist pulses to guide your hand left or right.</div>
+                </div>
+                <div class="pin band right" style="--px:68%;--py:75%;--row:74%">
+                  <svg class="leader" viewBox="0 0 100 100" aria-hidden="true"><polyline points="83,74 74,74 68,75"/></svg>
+                  <i class="locator" aria-hidden="true"></i>
+                  <button class="tag" type="button" aria-label="Spring band" aria-controls="band-note" aria-expanded="false"><span>Band</span><span class="cross"></span></button>
+                  <div class="tooltip" hidden id="band-note"><strong>Spring band</strong>The band curls around your wrist, leaving your palm and fingers free to cook.</div>
+                </div>
+              </div>
+              </div>
+              <div class="model-controls">
+                <div class="rotation">
+                  <button type="button" class="prev" aria-label="Rotate left"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+                  <div class="turn-dial"><div class="ruler" aria-hidden="true"><i></i></div>
+                    <span class="drag-hint"><svg aria-hidden="true"><use href="#rotate"/></svg>Drag to rotate · Tap LEDs</span>
+                    <button class="reset" type="button" hidden><svg aria-hidden="true"><use href="#rotate"/></svg>Reset view</button>
+                  </div>
+                  <button type="button" class="next" aria-label="Rotate right"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+                </div>
+                <button type="button" class="open-zoom round" aria-label="Zoom model" title="Zoom model" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#magnify"/></svg></button>
+              </div>
+            </div>
+          <div class="tour">
+            <ol class="scenes">
+              <li><button type="button" data-film="3">
+                <span class="cue-time"><svg aria-hidden="true"><use href="#play"/></svg>0:03</span>
+                <span><strong>Spring band</strong>A spring band holds SENSEAT at the wrist.</span>
+              </button></li>
+              <li><button type="button" data-film="8">
+                <span class="cue-time"><svg aria-hidden="true"><use href="#play"/></svg>0:08</span>
+                <span><strong>Hinged camera</strong>The camera opens to about 90 degrees during use.</span>
+              </button></li>
+              <li><button type="button" data-film="49">
+                <span class="cue-time"><svg aria-hidden="true"><use href="#play"/></svg>0:49</span>
+                <span><strong>Dual vibration motors</strong>One vibration motor sits on each side of the wrist. Differences in vibration intensity guide the user left or right.</span>
+              </button></li>
+            </ol>
+            <details class="more-scenes">
+              <summary>More film chapters<span class="cross"></span></summary>
+              <ol class="scenes">
+                <li><button type="button" data-film="15">
+                  <span class="cue-time"><svg aria-hidden="true"><use href="#play"/></svg>0:15</span>
+                  <span><strong>Automatic LEDs</strong>Two LEDs switch on automatically in dim conditions to illuminate food labels.</span>
+                </button></li>
+                <li><button type="button" data-film="23.5">
+                  <span class="cue-time"><svg aria-hidden="true"><use href="#play"/></svg>0:23</span>
+                  <span><strong>Capacitive touch controls</strong>Round and square recesses help users distinguish the two controls by touch.</span>
+                </button></li>
+                <li><button type="button" data-film="35">
+                  <span class="cue-time"><svg aria-hidden="true"><use href="#play"/></svg>0:35</span>
+                  <span><strong>Microphone</strong>A compact microphone captures voice commands while keeping the enclosure small and light.</span>
+                </button></li>
+                <li><button type="button" data-film="43">
+                  <span class="cue-time"><svg aria-hidden="true"><use href="#play"/></svg>0:43</span>
+                  <span><strong>Speaker</strong>The speaker delivers spoken summaries and alerts.</span>
+                </button></li>
+                <li><button type="button" data-film="59">
+                  <span class="cue-time"><svg aria-hidden="true"><use href="#play"/></svg>0:59</span>
+                  <span><strong>Orange Pi and neural processor</strong>Inside the enclosure, an Orange Pi board uses a neural processing unit (NPU) to accelerate object detection.</span>
+                </button></li>
+              </ol>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="tint" tabindex="-1" aria-labelledby="cost-title">
+      <div class="wrap block">
+        <div class="market split" id="market">
+          <div class="offer">
+            <h2 id="cost-title">Get SENSEAT.</h2>
+            <p class="cost-amount"><data value="199">$199.00 USD</data> <span>proposed price per wristband</span></p>
+            <p>We’re preparing to trial SENSEAT with blind and low-vision cooks, while also seeking low-vision content creators to test the device and share their experiences; although it is not yet available for purchase, you can preview our store.</p>
+            <button type="button" class="watch" data-open="shop" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#bag"/></svg>Preview the store</button>
+          </div>
+          <div class="cost" id="contact" tabindex="-1">
+            <h3>Bring SENSEAT to your community.</h3>
+            <p>We’re looking for rehabilitation centers, hospitals and community groups to host demonstrations and help test the wristband with cooks.</p>
+            <button type="button" class="demo-link" data-open="inquiry" aria-haspopup="dialog">Discuss a pilot <svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          </div>
+        </div>
+        <div class="questions">
+          <details>
+            <summary>Do I need a phone or a subscription?<span class="cross"></span></summary>
+            <p>The wristband recognizes objects, reads print and understands basic voice commands offline. Camera images stay on the device. Some questions may be sent as text to a cloud service. We plan to keep the offline features subscription-free.</p>
+          </details>
+          <details>
+            <summary>When will it be available?<span class="cross"></span></summary>
+            <p>There’s no release date yet. After pilot testing, we plan to offer individual wristbands online and bulk orders for organizations. <a href="#roadmap">See the pilot plan</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="wrap block" tabindex="-1" aria-labelledby="origin">
+      <h2 id="origin">Our Story</h2>
+      <div class="split story" id="story">
+        <div>
+          <p class="standfirst">After a show by visually impaired artists, one performer told us he’d hurt his hand while cooking. He made his own meals, and we wondered what that injury meant for his independence.</p>
+          <p class="story-question">Could we help a cook notice a sharp object while leaving both hands free?</p>
+          <p>We sketched a glove first. But a glove could get in the way of feeling ingredients. That’s why we moved the camera and motors to the wrist.</p>
+        </div>
+        <figure class="notebook">
+          <div class="story-art">
+            <div class="drawing"><img src="images/sketch.png" width="646" height="900" loading="lazy" alt="Early glove sketch with controls on the fingers and electronics near the wrist."></div>
+            <div class="test-print"><img src="images/label-trial.jpg" width="416" height="640" loading="lazy" alt="A wrist-worn prototype captures a printed label while a laptop displays the recognized text."></div>
+          </div>
+          <figcaption>Our spring sketch and September label test, 2026.</figcaption>
+        </figure>
+      </div>
+
+      <div id="problem" class="split">
+        <div>
+          <h3>Why the kitchen?</h3>
+          <p>How do you tell salt from sugar without reading the label?</p>
+          <p>Tactile labels help with familiar foods. Oftentimes, you don’t have a hand to reach out for your phone. SENSEAT aims for people to cook without breaking their rhythm.</p>
+        </div>
+        <div class="evidence">
+          <p class="stat"><span class="sr">At least </span>2.2 billion</p>
+          <p>people worldwide have a near or distance vision impairment, according to the <a href="https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment">World Health Organization</a>.</p>
+          <p>In a <a href="https://doi.org/10.1016/j.appet.2017.02.008">survey of 250 blind and low-vision people in Poland</a>, 82% reported difficulty peeling vegetables and 72% reported difficulty frying.</p>
+        </div>
+      </div>
+
+      <h3 class="subheading">Meet the team</h3>
+      <p class="team-intro">Our team brings together expertise in business strategy, product development, and technology to create accessible solutions for everyday challenges. Coming from Shanghai, China, we are committed to change the world through SENSEAT.</p>
+      <ul class="columns team">
+        <li>
+          <svg class="role-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M10 52h44M15 44V34h7v10m7 0V26h7v18m7 0V16h7v28M11 25l16-12 6 3 12-9"/>
+          </svg>
+          <h4>Lilly Liu</h4>
+          <span class="team-role">Business Strategy &amp; Finance Lead</span>
+          <p>Oversees business planning, financial management, market research, and commercialization strategy.</p>
+        </li>
+        <li>
+          <svg class="role-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="7" y="12" width="50" height="40" rx="6"/><path d="M7 23h50M14 17.5h.4m5.6 0h.4M23 32l-6 5 6 5m18-10 6 5-6 5M34 30l-4 14"/>
+          </svg>
+          <h4>Michelle Lin</h4>
+          <span class="team-role">Product Development Lead</span>
+          <p>Leads website design, product interface development, video production and editing, and overall product presentation.</p>
+        </li>
+        <li>
+          <svg class="role-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="16" y="16" width="32" height="32" rx="7"/><path d="M23 9v7m9-7v7m9-7v7m-18 32v7m9-7v7m9-7v7M9 23h7m-7 9h7m-7 9h7m32-18h7m-7 9h7m-7 9h7"/><rect x="25" y="25" width="14" height="14" rx="3"/>
+          </svg>
+          <h4>Chloe Chen</h4>
+          <span class="team-role">Technical Lead</span>
+          <p>Oversees technical development, hardware and software integration, system functionality, and product testing.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="technology" class="tint" tabindex="-1" aria-labelledby="tech-title">
+      <div class="wrap block">
+        <h2 id="tech-title">Inside SENSEAT.</h2>
+        <p class="standfirst">The fourth prototype recognizes more than 20 types of kitchen objects and food. Explore how it works, what we’ve tested and what we still need to learn.</p>
+        <details class="fold">
+          <summary>How the wristband sees, speaks and vibrates<span class="cross" aria-hidden="true"></span></summary>
+          <div class="fold-body">
+            <h3>Inside the fourth prototype</h3>
+            <p class="standfirst">When a cook asks for a spoon, the wristband has to answer three questions. Which object is the spoon? Where is it relative to the camera? Should a warning interrupt the search?</p>
+
+            <div class="architecture split">
+              <div>
+                <h4>Hardware and signal paths</h4>
+                <p>The first three prototypes used a Raspberry Pi Zero 2 W. In V4, an Orange Pi Zero 3W with 1&nbsp;GB of memory runs the recognition software. Its neural processing unit (NPU) handles object detection while the CPU coordinates speech, label reading and motor commands.</p>
+                <dl class="channels">
+                  <dt>Camera</dt><dd>A CSI ribbon cable carries frames from the folding camera. An ambient light sensor triggers two LEDs when the scene is dim.</dd>
+                  <dt>Controls</dt><dd>Two capacitive inputs connect to the board’s GPIO pins. Round and square recesses distinguish the controls by touch.</dd>
+                  <dt>Audio</dt><dd>An INMP441 microphone and a MAX98357A speaker amplifier share the I²S digital audio bus.</dd>
+                  <dt>Touch output</dt><dd>The board controls two motors independently, one on each side of the wrist.</dd>
+                </dl>
+              </div>
+              <figure>
+                <a href="images/v4-wiring.png" aria-haspopup="dialog" aria-label="Open the full-size V4 wiring diagram">
+                  <img src="images/v4-wiring.png" width="824" height="900" loading="lazy" alt="V4 wiring plan showing the camera ribbon, controls, light sensor, microphone, amplifier, speaker and two motors connected to the Orange Pi.">
+                </a>
+                <figcaption>V4 wiring plan · <a href="images/v4-wiring.png" aria-haspopup="dialog">View full size</a></figcaption>
+              </figure>
+            </div>
+
+            <div class="systems split">
+              <article>
+                <h4>Object detection with YOLOv5n</h4>
+                <p>For “find the spoon,” the controller selects the spoon class. YOLOv5n processes a 640 × 640 image and returns candidate bounding boxes, class labels and confidence scores. The controller also watches for knives and scissors during the search.</p>
+                <p>Several boxes can describe one spoon. Non-maximum suppression keeps the highest-scoring box and removes same-class boxes that overlap it too closely. The remaining box gives the controller a position and an apparent size.</p>
+                <details>
+                  <summary>Training data and validation<span class="cross"></span></summary>
+                  <p>Our early TensorFlow Lite detector covered knives, scissors and microwave ovens. We started with 75 training images and 19 validation images. After 20 epochs, recorded accuracy was about 65%.</p>
+                  <p>We expanded that dataset to 602 training images and 151 validation images. After 100 epochs, validation accuracy reached 98.7% for those three classes. The later YOLOv5n deployment uses a broader set of classes from COCO. We have yet to measure accuracy across that entire set.</p>
+                </details>
+                <details>
+                  <summary>How the wristband estimates reach<span class="cross"></span></summary>
+                  <p>For the same object at a fixed angle, estimated distance varies roughly as 1 / √A, where A is the box area in pixels. If the area quadruples, estimated distance halves.</p>
+                  <p>A small centered box keeps guidance active. When a centered box looks large enough, the motors stop and the speaker confirms the find. A change in angle or object size can mislead this estimate.</p>
+                </details>
+              </article>
+              <article>
+                <h4>Label reading with RapidOCR</h4>
+                <p>The image pipeline converts the frame to grayscale and adjusts brightness and contrast. Unsharp masking brings out letter edges by adding back the difference between the image and a blurred copy.</p>
+                <p>Otsu’s method picks a threshold that best separates dark and light pixels. RapidOCR then reads the characters locally. The software looks for the product name, preparation method and any allergen wording in the recognized text.</p>
+                <details>
+                  <summary>See the image before and after processing<span class="cross"></span></summary>
+                  <figure><img src="images/preprocess.png" width="856" height="678" loading="lazy" alt="Original food label beside the higher-contrast version, with each OCR transcript below."><figcaption>We ran recognition on the same frame before and after preprocessing to compare the text it recovered.</figcaption></figure>
+                </details>
+                <details>
+                  <summary>How we check the text before summarizing<span class="cross"></span></summary>
+                  <p>In one test, a language model produced a recipe from almost no readable text. The device now counts alphabetic characters first. With fewer than ten, it skips the cloud request and reports that it could not read the label.</p>
+                  <p>With enough text, the device can send the transcript to DeepSeek for a summary. The prompt asks for information present in the text and keeps allergen notices separate from ingredients. Offline, local rules extract the fields. Neither path can reliably recover missing print.</p>
+                </details>
+              </article>
+            </div>
+
+            <div class="split feedback-row">
+              <div>
+                <h4>From image coordinates to vibration</h4>
+                <p>We take the midpoint of the box’s left and right edges and divide by the frame width. This gives a position <var>u</var> from 0 at the left edge to 1 at the right. The center of a 640-pixel frame is 320 pixels, so <var>u</var> = 0.5.</p>
+                <div class="motor-equations" aria-label="Motor drive as a fraction of maximum intensity">
+                  <span>Left drive = (1 − <var>u</var>)<sup>γ</sup></span>
+                  <span>Right drive = <var>u</var><sup>γ</sup></span>
+                </div>
+                <p>The exponent γ controls the contrast between motors. Try moving the target across the frame. With γ = 2, a target one quarter of the way across gives 56.25% drive on the left and 6.25% on the right.</p>
+                <p>When the detector flags a knife or scissors, the controller overrides both values. Both motors pulse strongly and the speaker names the object, regardless of its position.</p>
+              </div>
+              <div class="demo" id="feedback-demo">
+                <h4>Try the vibration cues</h4>
+                <div class="choices" role="group" aria-label="Choose a simulated cue">
+                  <button aria-pressed="true">Left</button><button aria-pressed="false">Ahead</button><button aria-pressed="false">Right</button><button aria-pressed="false">Hazard</button>
+                </div>
+                <label for="target-x">Target center <span id="position-value">160 px · u = 0.25</span></label>
+                <input type="range" min="0" max="640" step="8" value="160" id="target-x" aria-describedby="motor-note">
+                <div class="scale-labels" aria-hidden="true"><span>0 px</span><span>320</span><span>640 px</span></div>
+                <div class="motors" aria-hidden="true">
+                  <div><i class="strong"></i>Left motor<span class="drive">56.25%</span></div>
+                  <div><i></i>Right motor<span class="drive">6.25%</span></div>
+                </div>
+                <p aria-live="polite" id="feedback">The left motor pulses more strongly. Move your hand to the left.</p>
+                <small id="motor-note">Illustration with γ = 2. Each percentage shows the calculated share of maximum motor drive.</small>
+                <button class="listen" type="button" aria-haspopup="dialog" data-open="search-game"><svg aria-hidden="true"><use href="#locate"/></svg>Try the search challenge</button>
+              </div>
+            </div>
+
+            <div class="integration">
+              <h4>Running the system on the wrist</h4>
+              <div class="split">
+                <div>
+                  <p><strong>Speech and audio timing.</strong> Vosk transcribes English commands locally. Rules correct common mishearings and match requests to supported objects. A question outside those rules can go to the cloud as text. Camera images stay on the device.</p>
+                  <p>The shared I²S bus operates in half-duplex mode. When recording starts, the controller stops speaker playback and gives the microphone a four-second window. This prevents playback from corrupting the next command.</p>
+                </div>
+                <div>
+                  <p><strong>Inference scheduling.</strong> YOLOv5n reached 12–16 frames per second on the NPU in our benchmark. Running continuously at full speed heated the chip to 90°C, so the controller varies how often it checks a frame.</p>
+                  <p>In bench tests, routine monitoring ran at 2.0 fps and 62.9°C. Active guidance ran at 10.2 fps and 74.0°C. A hazard also triggers a temporary increase in detection rate. <a href="#testing">See the bench tests</a>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>Bench tests and limitations<span class="cross" aria-hidden="true"></span></summary>
+          <div class="fold-body">
+            <div class="validation" id="testing">
+              <h3>Testing &amp; Validation</h3>
+              <h4>Technical performance</h4>
+              <div class="columns results">
+                <p><strong>20+</strong>food and kitchen object categories, including cups, bowls and spoons.</p>
+                <p><strong>12 to 16 fps</strong>in a YOLOv5 detection benchmark with neural acceleration.</p>
+                <p><strong>81.03%</strong>median character recognition accuracy across 13 food labels.</p>
+              </div>
+            <div class="trial-photos">
+              <figure>
+                <img class="packet" src="images/reading.jpg" width="1761" height="2048" loading="lazy" alt="The label reader marks the chilli con carne mix, the four preparation steps and the wheat notice.">
+                <figcaption>In this test, the reader picked out the cooking method and the wheat flour listed in the ingredients.</figcaption>
+              </figure>
+              <figure>
+                <div class="bench"><img src="images/guidance.png" width="1076" height="1944" loading="lazy" alt="A wrist camera points at scissors while a laptop shows the target position inside a detection box."></div>
+                <figcaption>A bench test with scissors as the target. The laptop shows the camera’s view for the team. The wearer gets directions through the band.</figcaption>
+              </figure>
+              <figure>
+                <img src="images/alert.png" width="2048" height="1023" alt="Monitoring screen showing scissors to the right during an active search for a cup." loading="lazy">
+                <figcaption>During a cup search, the prototype identified scissors beside the cup and gave the warning priority.</figcaption>
+              </figure>
+            </div>
+              <details>
+                <summary>All 13 food label results<span class="cross"></span></summary>
+                <p>We compared the characters RapidOCR extracted with the reference text for each label. Scores ranged from 65.82% to 93.18%. This measures transcription. A fluent summary can still give a wrong ingredient or cooking step.</p>
+                <ol class="scores" aria-label="Character recognition accuracy in test order">
+                  <li><span>Label 1</span><i aria-hidden="true" style="--score:83.19%"></i><b>83.19%</b></li>
+                  <li><span>Label 2</span><i aria-hidden="true" style="--score:86.10%"></i><b>86.10%</b></li>
+                  <li><span>Label 3</span><i aria-hidden="true" style="--score:77.36%"></i><b>77.36%</b></li>
+                  <li><span>Label 4</span><i aria-hidden="true" style="--score:81.03%"></i><b>81.03%</b></li>
+                  <li><span>Label 5</span><i aria-hidden="true" style="--score:93.18%"></i><b>93.18%</b></li>
+                  <li><span>Label 6</span><i aria-hidden="true" style="--score:87.32%"></i><b>87.32%</b></li>
+                  <li><span>Label 7</span><i aria-hidden="true" style="--score:70.43%"></i><b>70.43%</b></li>
+                  <li><span>Label 8</span><i aria-hidden="true" style="--score:65.82%"></i><b>65.82%</b></li>
+                  <li><span>Label 9</span><i aria-hidden="true" style="--score:67.95%"></i><b>67.95%</b></li>
+                  <li><span>Label 10</span><i aria-hidden="true" style="--score:76.62%"></i><b>76.62%</b></li>
+                  <li><span>Label 11</span><i aria-hidden="true" style="--score:75.30%"></i><b>75.30%</b></li>
+                  <li><span>Label 12</span><i aria-hidden="true" style="--score:83.63%"></i><b>83.63%</b></li>
+                  <li><span>Label 13</span><i aria-hidden="true" style="--score:87.10%"></i><b>87.10%</b></li>
+                </ol>
+              </details>
+              <details>
+                <summary>Direction and hazard trials<span class="cross"></span></summary>
+                <p>We placed targets on the left, in the center and on the right of the camera frame. For a target on the left or right, the motor on that side pulsed more strongly. For a centered target, both motors pulsed lightly. In separate trials at all three positions, knife and scissors alerts interrupted a search.</p>
+                <p>In one recorded frame, the model detected scissors with 98% confidence in 30 milliseconds. That score applies to a single detection. We still need an overall accuracy estimate across the full set of supported objects.</p>
+              </details>
+
+              <h4>Engineering challenges</h4>
+              <div class="split engineering">
+                <div>
+                  <p><strong>Speed, heat and power.</strong> Switching from the Raspberry Pi to the Orange Pi CPU raised detection from 1–2 to 5–7 frames per second. Neural acceleration reached 12–16, but continuous full-rate processing heated the chip to 90°C.</p>
+                  <p>We now run fewer checks between searches to save power. The table shows the processor temperature and detection rate after each mode stabilized. Battery endurance still needs measurement.</p>
+                </div>
+                <table>
+                  <caption>Scheduled detection on the Orange Pi</caption>
+                  <thead><tr><th scope="col">Mode</th><th scope="col">Frames/s</th><th scope="col">Chip</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Monitoring</th><td>2.0</td><td>62.9°C</td></tr>
+                    <tr><th scope="row">Guidance</th><td>10.2</td><td>74.0°C</td></tr>
+                    <tr><th scope="row">Label reading</th><td>2.0</td><td>85.4°C</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="split challenges">
+                <p><strong>Curved or dim packaging.</strong> Reflections and folds can hide letters. Automatic lights and image processing help. If fewer than ten alphabetic characters survive recognition, the device skips the cloud request and reports that it could not read the label.</p>
+                <p><strong>Competing sounds.</strong> Playback sometimes disrupted microphone recordings because both used the same audio connection. Starting a recording now stops playback and gives the microphone four seconds to capture the command.</p>
+              </div>
+              <h4>Limitations and future validation</h4>
+              <p>These are bench tests. A missed blade, an incorrect summary or a misunderstood command can still mislead a cook. We need to check battery life and long-term comfort, and repeat tests in kitchens with different lighting, noise and clutter.</p>
+              <p>We’re preparing a controlled study with blind and low-vision cooks. We plan to compare speech alone with speech plus vibration and measure completion time, errors, perceived effort and which approach participants prefer.</p>
+            </div>
+          </div>
+        </details>
+        <details class="fold" id="development">
+          <summary>From the first sketch to the fourth prototype<span class="cross" aria-hidden="true"></span></summary>
+          <div class="fold-body">
+            <h3>Our Journey</h3>
+            <div class="concept split">
+              <div>
+                <h4>From a glove to a wristband</h4>
+                <p>We spoke with a visually impaired performer about a cooking injury and read studies of how blind cooks use touch, hearing and smell. Covering the hand could interfere with the skills we wanted to support.</p>
+                <p>Our glove model helped us place the electronics. The first 3D print exposed two problems the screen had hidden. The processor compartment was too shallow and the motor holders were too wide. We resized both and moved the assembly to the wrist.</p>
+              </div>
+              <figure>
+                <div class="concept-pair"><img src="images/glove.png" width="900" height="590" loading="lazy" alt="The early glove model locates hardware on the back of the hand."><img src="images/layout.png" width="900" height="613" loading="lazy" alt="Cutaway of the curved enclosure showing the speaker and board."></div>
+                <figcaption>Early models of the glove and the space needed for the electronics.</figcaption>
+              </figure>
+            </div>
+            <ol class="journey">
+              <li>
+                <img src="images/first.jpg" width="1280" height="960" alt="The early orange spring band holds the hinged camera upright on a cylinder." loading="lazy">
+                <h4><span>V1</span> Getting the fit right</h4>
+                <p>We assembled a folding camera, a split enclosure and a spring band. The hinge worked, but the cover blocked the speaker. Cables hung loose and the mounts were too far apart for the band to follow the wrist.</p>
+              </li>
+              <li>
+                <div class="v2">
+                  <img src="images/revision.jpg" width="1400" height="342" loading="lazy" alt="The second prototype with the case open to show the secured wiring.">
+                  <img src="images/revision.jpg" width="1400" height="342" loading="lazy" alt="New speaker openings in the cover.">
+                  <img src="images/revision.jpg" width="1400" height="342" loading="lazy" alt="Two closely spaced mounts on the yellow band.">
+                </div>
+                <h4><span>V2</span> Rethinking the enclosure</h4>
+                <p>We opened a path for sound, secured the cables and brought the mounts closer together. Testing the complete circuit exposed two more problems. The joint could pull apart with repeated movement, and dim light made labels hard to read.</p>
+              </li>
+              <li>
+                <img src="images/third.jpg" width="1706" height="1279" alt="Third prototype with a reinforced band connection and twin LEDs." loading="lazy">
+                <h4><span>V3</span> Reading in low light</h4>
+                <p>We reinforced the joint with a flexible connector and put lights on both sides of the lens. Images improved in low light, but the Raspberry Pi struggled when recognition and voice tasks ran together. Detection reached only 1 to 2 frames per second.</p>
+              </li>
+              <li>
+                <img src="images/wrist.jpg" width="960" height="1280" loading="lazy" alt="The fourth prototype mounted on a wooden wrist for bench testing.">
+                <h4><span>V4</span> Bringing the tasks together</h4>
+                <p>We redesigned the case for an Orange Pi with a neural processor and added vents. Detection sped up, but the chip ran hot under continuous load. We changed how often it runs each task and reshaped the motor contacts to follow the wrist.</p>
+              </li>
+            </ol>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>How SENSEAT compares with other tools<span class="cross" aria-hidden="true"></span></summary>
+          <div class="fold-body">
+            <div class="difference" id="competition">
+              <h3>Other ways to get help in the kitchen</h3>
+              <p class="standfirst">How do you read a packet while stirring a pot, or find a spoon without putting the packet down? SENSEAT combines spoken label reading, directions you can feel and priority alerts on one wrist.</p>
+              <div class="comparison">
+                <h4>Approach</h4><h4>How it helps</h4><h4>With SENSEAT</h4>
+                <article>
+                  <h5>Phone apps</h5>
+                  <p><a href="https://support.letsenvision.com/hc/en-us/articles/8117876920977-What-is-Envision-App">Envision</a> reads text, describes scenes and helps find objects. A cook may need a free hand to aim the phone.</p>
+                  <p>A folding camera on the wrist lets you aim at a packet while holding it. The device reads ingredients or cooking instructions aloud.</p>
+                </article>
+                <article>
+                  <h5>Wearable assistants</h5>
+                  <p>Envision Glasses read text hands-free. The National University of Singapore’s <a href="https://news.nus.edu.sg/ai-powered-eye-for-visually-impaired-people/">AiSee</a> prototype identifies objects and answers questions about them.</p>
+                  <p>Two motors guide your hand toward a utensil. If the camera detects a knife or scissors, a spoken warning takes priority over directions.</p>
+                </article>
+                <article>
+                  <h5>Tactile labels and fixed storage</h5>
+                  <p>Raised marks and familiar shelf positions are inexpensive ways to find everyday items. They work best when things stay in place.</p>
+                  <p>The camera can read an unfamiliar package or help you find a spoon someone moved to the other side of the counter.</p>
+                </article>
+                <article>
+                  <h5>Help from another person</h5>
+                  <p>A family member, caregiver or <a href="https://support.bemyeyes.com/hc/en-us/articles/360005528557-Getting-started-with-Be-My-Eyes">Be My Eyes</a> volunteer can explain an unfamiliar situation and answer follow-up questions.</p>
+                  <p>You can read text and search for supported objects offline. Images stay on the wristband, and you can start a search without making a call.</p>
+                </article>
+              </div>
+              <details>
+                <summary>Other tools we studied<span class="cross"></span></summary>
+                <p><a href="https://blogs.microsoft.com/accessibility/seeing-ai-2/">Seeing AI</a> reads print and identifies products by barcode on a phone. <a href="https://www.orcam.com/en-us/orcam-myeye_redirected">OrCam MyEye</a> offers wearable text reading and product identification.</p>
+                <p><a href="https://arxiv.org/abs/2507.10963">AROMA</a> is a cooking research system that combines a wearable camera, recipe videos and sensory observations to answer questions and offer reminders.</p>
+              </details>
+              <p class="tradeoffs"><strong>What we still need to test</strong> The wristband adds a <a href="#pricing">hardware cost</a> and needs charging. Our <a href="#testing">bench tests</a> show that reading accuracy varies by label. We still need to test battery life, comfort and durability in everyday kitchens.</p>
+              <p class="note">We reviewed research in CNKI and Wanfang and searched Chinese patent records. We plan to apply for a Chinese utility model patent for the hardware and register copyright for the control software.</p>
+            </div>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>Pilot plan and next steps<span class="cross" aria-hidden="true"></span></summary>
+          <div class="fold-body">
+            <div id="roadmap">
+              <h3 class="subheading">Future Roadmap</h3>
+              <p>We’ve tested the fourth prototype on the bench. Controlled studies with blind and low-vision cooks are still ahead.</p>
+              <ol class="columns steps">
+                <li>
+                  <h4>Test with cooks</h4>
+                  <p>Compare spoken guidance alone with speech and vibration during the same kitchen tasks.</p>
+                  <details><summary>What we’ll measure<span class="cross"></span></summary>
+                    <p>Record task time and errors. Ask which cues took less effort to follow and whether cooks could still hear the sounds they rely on.</p>
+                  </details>
+                </li>
+                <li>
+                  <h4>Refine the wearable</h4>
+                  <p>Check wrist comfort, device temperature and battery life throughout a full cooking session.</p>
+                  <details><summary>What we’ll change<span class="cross"></span></summary>
+                    <p>Adjust the weight and motor contacts. Test whether turning the wrist changes how people interpret left and right. Add low light, clutter and partially hidden utensils to our recognition tests.</p>
+                  </details>
+                </li>
+                <li>
+                  <h4>Prepare a small batch</h4>
+                  <p>Work out the full cost per unit before offering the device to households or centers.</p>
+                  <details><summary>What we’ll price<span class="cross"></span></summary>
+                    <p>Request supplier quotes at different volumes. Include enclosure printing, assembly, quality checks and training, then review affordability with pilot partners.</p>
+                  </details>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#home" aria-label="SENSEAT home"><img src="logo.png?v=2" alt="" width="48" height="48">SENSEAT</a>
+      <p>Conrad Challenge · Innovation Stage</p>
+      <a class="top" href="#home">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="shop" aria-labelledby="shop-title" aria-describedby="shop-note" class="start-dialog">
+    <div class="film-top">
+      <h2 id="shop-title">Shop SENSEAT</h2>
+      <button type="button" class="round close" aria-label="Close store preview"><span class="cross"></span></button>
+    </div>
+    <p id="shop-note">Store preview only. No orders are placed and no payment is taken.</p>
+    <div class="shop-item">
+      <img src="images/spin-00.webp" alt="SENSEAT wristband with a hinged orange camera and yellow band." width="1000" height="1000" loading="lazy">
+      <div>
+        <h3>SENSEAT</h3>
+        <p>Wrist-worn kitchen assistant</p>
+        <p class="unit-price"></p>
+      </div>
+    </div>
+    <div class="shop-line" id="quantity-row">
+      <span id="quantity-title">Quantity</span>
+      <div class="quantity" role="group" aria-labelledby="quantity-title">
+        <button type="button" aria-label="Decrease quantity" disabled>−</button>
+        <output aria-label="Device quantity">1</output>
+        <button type="button" aria-label="Increase quantity">+</button>
+      </div>
+    </div>
+    <div class="shop-line total"><span>Estimated total</span><output aria-label="Estimated total"></output></div>
+    <div class="order-message" role="status"></div>
+    <button type="button" class="watch" id="checkout">Preview checkout</button>
+    <button type="button" class="edit-order" hidden>Change quantity</button>
+  </dialog>
+
+  <dialog id="inquiry" aria-labelledby="inquiry-title" class="start-dialog" data-recipient="">
+    <div class="film-top">
+      <h2 id="inquiry-title">Contact Us</h2>
+      <button type="button" class="round close" aria-label="Close contact form"><span class="cross"></span></button>
+    </div>
+    <p>Tell us how you’d like to bring SENSEAT to your community.</p>
+    <label for="org-name">Organization</label>
+    <input id="org-name" type="text" autocomplete="organization" maxlength="100" placeholder="Your organization’s name">
+    <label for="org-topic">I’m interested in</label>
+    <select id="org-topic">
+      <option>Product demonstration</option>
+      <option>Pilot testing</option>
+      <option>Referrals</option>
+      <option>Institutional distribution</option>
+      <option>Other partnership or feedback</option>
+    </select>
+    <label for="org-message">Message</label>
+    <textarea id="org-message" rows="4" maxlength="1000" placeholder="What would you like to arrange?"></textarea>
+    <small id="draft-note"></small>
+    <div class="start-actions">
+      <a class="watch" id="email-draft" href="mailto:" aria-describedby="draft-note"><svg aria-hidden="true"><use href="#mail"/></svg>Open email draft</a>
+      <button type="button" id="copy-draft">Copy message</button>
+    </div>
+    <div class="copy-status" role="status"></div>
+  </dialog>
+
+  <dialog id="scanner" aria-labelledby="scan-title">
+    <div class="film-top">
+      <h2 id="scan-title">Sample label scan</h2>
+      <button type="button" class="round close" aria-label="Close scanner"><span class="cross"></span></button>
+    </div>
+    <div class="scan-layout">
+      <div class="scan-window">
+        <img src="images/reading.jpg" width="1761" height="2048" alt="Test packet with the product name, four cooking steps and wheat flour marked.">
+        <i class="scan-focus" aria-hidden="true"></i>
+        <i class="scan-line" aria-hidden="true"></i>
+      </div>
+      <div class="scan-copy">
+        <span class="scan-status" role="status">Scanning sample…</span>
+        <h3>Chilli con carne mix</h3>
+        <div class="scan-tabs" role="group" aria-label="Explore the label">
+          <button type="button" aria-pressed="true" aria-controls="ingredients">Ingredients</button>
+          <button type="button" aria-pressed="false" aria-controls="method">Method</button>
+          <button type="button" aria-pressed="false" aria-controls="allergen">Allergen</button>
+        </div>
+        <div class="scan-panels" aria-live="polite" aria-atomic="true">
+          <p id="ingredients"><strong>In the sachet</strong> Wheat flour, potato starch, chilli powder (chilli pepper, cumin, salt, oregano, garlic), onion powder, paprika, maltodextrin, ground cumin, cocoa powder, cayenne pepper, garlic powder and white pepper.</p>
+          <ol id="method" aria-hidden="true">
+            <li>Brown mince for 4–5 minutes and drain.</li>
+            <li>Stir in the mix, tomatoes, kidney beans and water. Bring to a boil.</li>
+            <li>Cover and simmer for 15–20 minutes, stirring occasionally.</li>
+            <li>Serve with rice and garlic bread.</li>
+          </ol>
+          <p id="allergen" aria-hidden="true"><strong>Wheat detected</strong> The first ingredient is wheat flour. This example shows one recognized allergen. Check the original packaging for the full information.</p>
+        </div>
+        <button class="text-button" type="button" id="rescan"><svg aria-hidden="true"><use href="#rotate"/></svg>Scan again</button>
+        <small>This simulation uses our recorded label test. It doesn’t access your camera.</small>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="search-game" aria-labelledby="game-title" aria-describedby="game-help">
+    <div class="film-top">
+      <span class="game-label">Kitchen search</span>
+      <button type="button" class="round close" aria-label="Close search challenge"><span class="cross"></span></button>
+    </div>
+    <div class="game-board" aria-hidden="true">
+      <img src="images/counter.svg" width="600" height="420" alt="">
+      <i class="cursor"></i>
+    </div>
+    <h2 id="game-title" aria-live="polite">Find the spoon</h2>
+    <p class="game-help" id="game-help">Move the ring with the buttons or arrow keys. Follow the stronger pulse. Two light pulses mean ahead. Two strong pulses warn of a knife.</p>
+    <div class="game-readout">
+      <div class="motors" aria-hidden="true">
+        <div><i></i>Left</div>
+        <div><i></i>Right</div>
+      </div>
+      <div id="game-status" role="status" aria-atomic="true"></div>
+    </div>
+    <div class="game-moves" role="group" aria-label="Move the wrist">
+      <button type="button" data-dx="-1"><svg aria-hidden="true"><use href="#arrow"/></svg>Left</button>
+      <button type="button" data-dx="0"><svg aria-hidden="true"><use href="#arrow"/></svg>Ahead</button>
+      <button type="button" data-dx="1">Right<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+    <button type="button" class="watch" id="next-round" hidden>Find the cup</button>
+    <div class="game-options">
+      <label><input type="checkbox" id="hide-counter">Hide counter</label>
+      <label><input type="checkbox" id="game-audio" checked>Voice alerts</label>
+    </div>
+  </dialog>
+  <dialog id="film" aria-labelledby="film-title">
+    <div class="film-top">
+      <h2 id="film-title">Inside SENSEAT</h2>
+      <button type="button" class="round close" aria-label="Close film" autofocus><span class="cross"></span></button>
+    </div>
+    <video controls playsinline preload="none" src="film.mp4"></video>
+  </dialog>
+
+  <dialog id="zoom-view" aria-labelledby="zoom-title" aria-describedby="zoom-help">
+    <div class="film-top">
+      <h2 id="zoom-title">SENSEAT prototype</h2>
+      <button type="button" class="round close" aria-label="Close zoom viewer" autofocus><span class="cross"></span></button>
+    </div>
+    <div class="zoom-window" tabindex="0" role="region" aria-label="Zoomed view"></div>
+    <div class="zoom-controls">
+      <button class="round prev" type="button" aria-label="Rotate left"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      <button class="round smaller" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button class="zoom-fit" type="button" aria-label="Reset zoom" title="Fit to window"><output>100%</output></button>
+      <button class="round bigger" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></button>
+      <button class="round next" type="button" aria-label="Rotate right"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+    </div>
+    <small id="zoom-help"></small>
+  </dialog>
+</body>
+</html>
